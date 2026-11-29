@@ -128,3 +128,6 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
   mercato Kalshi sull'occupazione di novembre non passa la soglia di liquidità
   (meno di 2.000 dollari per contratto). Analog Devices -17,4% in una seduta:
   da sola pesa molto sul Brier, un motivo in più per non giudicare prima di 50 casi.
+- 29 novembre 2026: niente previsioni sulla Fed di dicembre e gennaio. I prezzi di
+  quei mercati sono stati letti il 15 novembre, prima della prima previsione,
+  quindi una previsione oggi non sarebbe alla cieca. Primo riepilogo inviato.

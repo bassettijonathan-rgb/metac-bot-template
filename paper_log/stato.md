@@ -1,6 +1,6 @@
 # Registro di prova: previsioni di Claude contro il mercato
 
-Aggiornato: 2026-11-25T19:45:02Z (UTC). Solo su carta, nessuna operazione reale o demo.
+Aggiornato: 2026-11-29T19:44:56Z (UTC). Solo su carta, nessuna operazione reale o demo.
 Catena di controllo del registro: integra.
 
 ## Pista A: eventi con probabilità di mercato (mercati di previsione)
@@ -14,12 +14,12 @@ Catena di controllo del registro: integra.
 
 ## Pista B: direzione del prezzo dopo l'evento (contro il 50%)
 
-- Casi chiusi che contano: 10. Aperti: 2. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
-- Errore medio (Brier, più basso è meglio): Claude 0.266, mercato 0.250.
-- Differenza a favore di Claude, intervallo al 90%: da -0.042 a 0.010 (se comprende lo zero, può essere caso).
+- Casi chiusi che contano: 12. Aperti: 5. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
+- Errore medio (Brier, più basso è meglio): Claude 0.270, mercato 0.250.
+- Differenza a favore di Claude, intervallo al 90%: da -0.042 a 0.003 (se comprende lo zero, può essere caso).
 - Scommesse su carta (solo quando lo scarto è di almeno 10 punti): 0, vinte 0, risultato netto 0.00 (punti percentuali, senza leva).
-- Direzione indovinata: 4 su 10. Confronto: comprare sempre avrebbe reso -23.08 punti percentuali.
-- Giudizio: troppo presto: 10 casi chiusi su 50 necessari.
+- Direzione indovinata: 4 su 12. Confronto: comprare sempre avrebbe reso -18.33 punti percentuali.
+- Giudizio: troppo presto: 12 casi chiusi su 50 necessari.
 
 | Id | Evento | Data | Claude | Mercato | Esito | Scommessa |
 |---|---|---|---|---|---|---|
@@ -33,8 +33,13 @@ Catena di controllo del registro: integra.
 | B-0008 | Analog Devices sale il giorno della trimestrale | 2026-11-24 | 52% | 50% | no (-17.37%) |  |
 | B-0009 | Medtronic sale il giorno della trimestrale | 2026-11-24 | 47% | 50% | no (-4.56%) |  |
 | B-0010 | Best Buy sale il giorno della trimestrale | 2026-11-24 | 42% | 50% | sì (+2.70%) |  |
-| B-0011 | Dell sale il giorno dopo la trimestrale | 2026-11-25 | 48% | 50% | aperto |  |
-| B-0012 | Deere sale il giorno della trimestrale | 2026-11-25 | 44% | 50% | aperto |  |
+| B-0011 | Dell sale il giorno dopo la trimestrale | 2026-11-25 | 48% | 50% | sì (+0.60%) |  |
+| B-0012 | Deere sale il giorno della trimestrale | 2026-11-25 | 44% | 50% | sì (+4.44%) |  |
+| B-0013 | CrowdStrike sale il giorno dopo la trimestrale | 2026-12-02 | 47% | 50% | aperto |  |
+| B-0014 | Salesforce sale il giorno dopo la trimestrale | 2026-12-03 | 48% | 50% | aperto |  |
+| B-0015 | Snowflake sale il giorno dopo la trimestrale | 2026-12-03 | 52% | 50% | aperto |  |
+| B-0016 | S&P 500 sale il giorno del dato sull'occupazione | 2026-12-04 | 52% | 50% | aperto |  |
+| B-0017 | Adobe sale il giorno dopo la trimestrale | 2026-12-10 | 45% | 50% | aperto |  |
 
 \* previsione fatta dopo aver già visto il prezzo di mercato: resta in elenco ma non entra nel punteggio.
 
