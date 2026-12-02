@@ -131,3 +131,6 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
 - 29 novembre 2026: niente previsioni sulla Fed di dicembre e gennaio. I prezzi di
   quei mercati sono stati letti il 15 novembre, prima della prima previsione,
   quindi una previsione oggi non sarebbe alla cieca. Primo riepilogo inviato.
+- 2 dicembre 2026: CrowdStrike (data evento 2 dicembre) resta aperta, la seduta
+  non era chiusa all'ora della tornata. Aggiunta solo Broadcom; Costco (10 dicembre,
+  data stimata) da valutare domenica dopo conferma dell'orario.
