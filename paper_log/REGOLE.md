@@ -134,3 +134,5 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
 - 2 dicembre 2026: CrowdStrike (data evento 2 dicembre) resta aperta, la seduta
   non era chiusa all'ora della tornata. Aggiunta solo Broadcom; Costco (10 dicembre,
   data stimata) da valutare domenica dopo conferma dell'orario.
+- 6 dicembre 2026: Oracle saltata, due fonti danno date diverse (10 o 14 dicembre);
+  da valutare mercoledì se la data è confermata dalla società.
