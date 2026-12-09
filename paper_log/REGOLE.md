@@ -136,3 +136,5 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
   data stimata) da valutare domenica dopo conferma dell'orario.
 - 6 dicembre 2026: Oracle saltata, due fonti danno date diverse (10 o 14 dicembre);
   da valutare mercoledì se la data è confermata dalla società.
+
+- 9 dic: AutoZone chiusa (-6,7%). Synopsys resta aperta (la seduta del 9 non era ancora chiusa all'ora della tornata). Nuove: Oracle (data confermata 14 dic dopo la chiusura) e Nike (17 dic). Carnival saltata: data non confermata.
