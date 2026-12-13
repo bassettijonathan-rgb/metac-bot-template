@@ -1,25 +1,27 @@
 # Registro di prova: previsioni di Claude contro il mercato
 
-Aggiornato: 2026-12-09T19:45:26Z (UTC). Solo su carta, nessuna operazione reale o demo.
+Aggiornato: 2026-12-13T19:44:40Z (UTC). Solo su carta, nessuna operazione reale o demo.
 Catena di controllo del registro: integra.
 
 ## Pista A: eventi con probabilità di mercato (mercati di previsione)
 
-- Casi chiusi che contano: 0. Aperti: 1. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
-- Giudizio: troppo presto: 0 casi chiusi su 50 necessari.
+- Casi chiusi che contano: 1. Aperti: 0. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
+- Errore medio (Brier, più basso è meglio): Claude 0.292, mercato 0.001.
+- Scommesse su carta (solo quando lo scarto è di almeno 10 punti): 1, vinte 0, risultato netto -0.04 (contratti da 1).
+- Giudizio: troppo presto: 1 casi chiusi su 50 necessari.
 
 | Id | Evento | Data | Claude | Mercato | Esito | Scommessa |
 |---|---|---|---|---|---|---|
-| A-0001 | Inflazione USA di novembre (annua) sopra 4,1% | 2026-12-10 | 54% | 2% | aperto |  |
+| A-0001 | Inflazione USA di novembre (annua) sopra 4,1% | 2026-12-10 | 54% | 2% | no | -0.04 |
 
 ## Pista B: direzione del prezzo dopo l'evento (contro il 50%)
 
-- Casi chiusi che contano: 17. Aperti: 6. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
-- Errore medio (Brier, più basso è meglio): Claude 0.267, mercato 0.250.
-- Differenza a favore di Claude, intervallo al 90%: da -0.034 a -0.001 (se comprende lo zero, può essere caso).
+- Casi chiusi che contano: 21. Aperti: 5. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
+- Errore medio (Brier, più basso è meglio): Claude 0.263, mercato 0.250.
+- Differenza a favore di Claude, intervallo al 90%: da -0.028 a 0.002 (se comprende lo zero, può essere caso).
 - Scommesse su carta (solo quando lo scarto è di almeno 10 punti): 0, vinte 0, risultato netto 0.00 (punti percentuali, senza leva).
-- Direzione indovinata: 5 su 17. Confronto: comprare sempre avrebbe reso -34.63 punti percentuali.
-- Giudizio: troppo presto: 17 casi chiusi su 50 necessari.
+- Direzione indovinata: 7 su 21. Confronto: comprare sempre avrebbe reso -27.90 punti percentuali.
+- Giudizio: troppo presto: 21 casi chiusi su 50 necessari.
 
 | Id | Evento | Data | Claude | Mercato | Esito | Scommessa |
 |---|---|---|---|---|---|---|
@@ -39,13 +41,16 @@ Catena di controllo del registro: integra.
 | B-0014 | Salesforce sale il giorno dopo la trimestrale | 2026-12-03 | 48% | 50% | no (-4.93%) |  |
 | B-0015 | Snowflake sale il giorno dopo la trimestrale | 2026-12-03 | 52% | 50% | no (-5.07%) |  |
 | B-0016 | S&P 500 sale il giorno del dato sull'occupazione | 2026-12-04 | 52% | 50% | no (-1.50%) |  |
-| B-0017 | Adobe sale il giorno dopo la trimestrale | 2026-12-10 | 45% | 50% | aperto |  |
-| B-0018 | Broadcom sale il giorno dopo la trimestrale | 2026-12-10 | 47% | 50% | aperto |  |
+| B-0017 | Adobe sale il giorno dopo la trimestrale | 2026-12-10 | 45% | 50% | no (-1.96%) |  |
+| B-0018 | Broadcom sale il giorno dopo la trimestrale | 2026-12-10 | 47% | 50% | sì (+1.99%) |  |
 | B-0019 | AutoZone sale il giorno della trimestrale | 2026-12-08 | 50% | 50% | no (-6.74%) |  |
-| B-0020 | Synopsys sale il giorno dopo la trimestrale | 2026-12-09 | 48% | 50% | aperto |  |
-| B-0021 | Costco sale il giorno dopo la trimestrale | 2026-12-11 | 47% | 50% | aperto |  |
+| B-0020 | Synopsys sale il giorno dopo la trimestrale | 2026-12-09 | 48% | 50% | sì (+8.94%) |  |
+| B-0021 | Costco sale il giorno dopo la trimestrale | 2026-12-11 | 47% | 50% | no (-1.64%) |  |
 | B-0022 | Oracle sale il giorno dopo la trimestrale | 2026-12-15 | 48% | 50% | aperto |  |
 | B-0023 | Nike sale il giorno dopo la trimestrale | 2026-12-18 | 48% | 50% | aperto |  |
+| B-0024 | Accenture sale il giorno della trimestrale | 2026-12-17 | 46% | 50% | aperto |  |
+| B-0025 | Micron sale il giorno dopo la trimestrale | 2026-12-18 | 52% | 50% | aperto |  |
+| B-0026 | Carnival sale il giorno della trimestrale | 2026-12-18 | 53% | 50% | aperto |  |
 
 \* previsione fatta dopo aver già visto il prezzo di mercato: resta in elenco ma non entra nel punteggio.
 

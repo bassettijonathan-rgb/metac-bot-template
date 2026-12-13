@@ -138,3 +138,5 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
   da valutare mercoledì se la data è confermata dalla società.
 
 - 9 dic: AutoZone chiusa (-6,7%). Synopsys resta aperta (la seduta del 9 non era ancora chiusa all'ora della tornata). Nuove: Oracle (data confermata 14 dic dopo la chiusura) e Nike (17 dic). Carnival saltata: data non confermata.
+
+- 13 dic: chiusi inflazione USA (3,7%, la mia stima alla cieca era sbagliata di molto), Synopsys +8,9%, Adobe -2,0%, Broadcom +2,0%, Costco -1,6%. Nuove: Accenture (17 dic, prima dell'apertura), Micron (17 dic dopo la chiusura), Carnival (18 dic mattina). FedEx saltata: data non confermata. Pista A: nessun nuovo caso questa volta (il prossimo dato sui prezzi USA e la prossima riunione Fed sono a gennaio).
