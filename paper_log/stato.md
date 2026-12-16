@@ -1,6 +1,6 @@
 # Registro di prova: previsioni di Claude contro il mercato
 
-Aggiornato: 2026-12-13T19:44:40Z (UTC). Solo su carta, nessuna operazione reale o demo.
+Aggiornato: 2026-12-16T19:45:48Z (UTC). Solo su carta, nessuna operazione reale o demo.
 Catena di controllo del registro: integra.
 
 ## Pista A: eventi con probabilità di mercato (mercati di previsione)
@@ -16,12 +16,12 @@ Catena di controllo del registro: integra.
 
 ## Pista B: direzione del prezzo dopo l'evento (contro il 50%)
 
-- Casi chiusi che contano: 21. Aperti: 5. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
+- Casi chiusi che contano: 22. Aperti: 4. Annullati: 0. Chiusi ma esclusi dal punteggio (prezzo già visto): 0.
 - Errore medio (Brier, più basso è meglio): Claude 0.263, mercato 0.250.
-- Differenza a favore di Claude, intervallo al 90%: da -0.028 a 0.002 (se comprende lo zero, può essere caso).
+- Differenza a favore di Claude, intervallo al 90%: da -0.027 a 0.001 (se comprende lo zero, può essere caso).
 - Scommesse su carta (solo quando lo scarto è di almeno 10 punti): 0, vinte 0, risultato netto 0.00 (punti percentuali, senza leva).
-- Direzione indovinata: 7 su 21. Confronto: comprare sempre avrebbe reso -27.90 punti percentuali.
-- Giudizio: troppo presto: 21 casi chiusi su 50 necessari.
+- Direzione indovinata: 7 su 22. Confronto: comprare sempre avrebbe reso -18.19 punti percentuali.
+- Giudizio: troppo presto: 22 casi chiusi su 50 necessari.
 
 | Id | Evento | Data | Claude | Mercato | Esito | Scommessa |
 |---|---|---|---|---|---|---|
@@ -46,7 +46,7 @@ Catena di controllo del registro: integra.
 | B-0019 | AutoZone sale il giorno della trimestrale | 2026-12-08 | 50% | 50% | no (-6.74%) |  |
 | B-0020 | Synopsys sale il giorno dopo la trimestrale | 2026-12-09 | 48% | 50% | sì (+8.94%) |  |
 | B-0021 | Costco sale il giorno dopo la trimestrale | 2026-12-11 | 47% | 50% | no (-1.64%) |  |
-| B-0022 | Oracle sale il giorno dopo la trimestrale | 2026-12-15 | 48% | 50% | aperto |  |
+| B-0022 | Oracle sale il giorno dopo la trimestrale | 2026-12-15 | 48% | 50% | sì (+9.86%) |  |
 | B-0023 | Nike sale il giorno dopo la trimestrale | 2026-12-18 | 48% | 50% | aperto |  |
 | B-0024 | Accenture sale il giorno della trimestrale | 2026-12-17 | 46% | 50% | aperto |  |
 | B-0025 | Micron sale il giorno dopo la trimestrale | 2026-12-18 | 52% | 50% | aperto |  |
