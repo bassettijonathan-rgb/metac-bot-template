@@ -1,22 +1,38 @@
 name: Forecast on new AI tournament questions
 
+# Questions stay open for 3 hours only, so the bot has to look every 20 minutes.
+# GitHub delivers only a small part of the scheduled runs of a small repository
+# (measured from 14 November to 22 December 2026: 108 of about 2,700, half of
+# the gaps longer than 7.6 hours), which would catch about one question in
+# three. So every round starts the next one itself (job "next_round"), and the
+# schedule below is only there to start the chain again if it ever breaks.
 on:
   workflow_dispatch:
+    inputs:
+      rehearsal_rounds:
+        description: "Rehearsal: only check that rounds start each other, this many times. No forecast, no cost. Leave empty to forecast"
+        type: string
+        default: ""
   schedule:
-    - cron: "7,27,47 * * * *" # every 20 min, offset off the hour. Questions stay open for 3 hours only.
+    - cron: "7,27,47 * * * *"
 
-# Never run two forecast jobs at once
+# One round at a time. A new round waits for the running one and takes the place
+# of any other round already waiting, so there is never more than one chain.
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
-# Safety switch: nothing here runs, on the schedule or by hand, until the
+permissions:
+  contents: read
+
+# Safety switch: nothing here forecasts, on the schedule or by hand, until the
 # repository variable TOURNAMENT_ENABLED is set to true (Settings -> Secrets and
 # variables -> Actions -> Variables). Set it only after the "Test Bot" workflow
-# has passed, so an untested bot never forecasts on scored questions.
+# has passed, so an untested bot never forecasts on scored questions. Removing
+# it stops the chain as well: the next round finds nothing to do and is the last.
 jobs:
   forecast_job:
-    if: vars.TOURNAMENT_ENABLED == 'true'
+    if: vars.TOURNAMENT_ENABLED == 'true' && inputs.rehearsal_rounds == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -43,3 +59,52 @@ jobs:
           ASKNEWS_SECRET: ${{ secrets.ASKNEWS_SECRET }}
           ASKNEWS_API_KEY: ${{ secrets.ASKNEWS_API_KEY }}
           BOT_PROFILE: ${{ vars.BOT_PROFILE }}
+
+  # Runs next to the forecast, so a slow or failed forecast does not stop the
+  # chain. The built-in token may start workflows with workflow_dispatch:
+  # https://docs.github.com/en/actions/concepts/security/github_token
+  next_round:
+    if: >-
+      (vars.TOURNAMENT_ENABLED == 'true' && inputs.rehearsal_rounds == '')
+      || inputs.rehearsal_rounds > 0
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Give this environment a wait timer of 20 minutes (Settings -> Environments
+    # -> next-round -> Wait timer): GitHub then waits without keeping a machine
+    # busy. Without the timer the first step below waits instead.
+    environment: next-round
+    permissions:
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REHEARSAL_ROUNDS: ${{ inputs.rehearsal_rounds }}
+    steps:
+      - name: Wait until 20 minutes after this round was created
+        env:
+          ROUND_SECONDS: ${{ inputs.rehearsal_rounds == '' && 1200 || 120 }}
+        run: |
+          created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --jq .created_at || true)
+          # Unknown creation time: count from now, which waits the full time.
+          left=$(( $(date -d "${created:-now}" +%s) + ROUND_SECONDS - $(date +%s) ))
+          echo "Round created: ${created:-unknown}. Seconds left to wait: $left"
+          if [ "$left" -gt 0 ]; then sleep "$left"; fi
+      - name: Start the next round
+        env:
+          # Real rounds always use the code on main, whatever started this one.
+          NEXT_REF: ${{ inputs.rehearsal_rounds == '' && 'main' || github.ref_name }}
+        run: |
+          fields=(-f "ref=$NEXT_REF")
+          if [ -n "$REHEARSAL_ROUNDS" ]; then
+            fields+=(-f "inputs[rehearsal_rounds]=$(( REHEARSAL_ROUNDS - 1 ))")
+          fi
+          for pause in 30 60 120 240 0; do
+            if gh api --method POST \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/run_bot_on_tournament.yaml/dispatches" \
+              "${fields[@]}"; then
+              echo "Next round started on $NEXT_REF"
+              exit 0
+            fi
+            sleep "$pause"
+          done
+          echo "::error::Could not start the next round. The schedule will start the chain again."
+          exit 1
