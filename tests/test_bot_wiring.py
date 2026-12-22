@@ -28,9 +28,8 @@ class FakeLlm:
     async def invoke(self, prompt):
         await asyncio.sleep(0)  # let other tasks run, like a real network call
         CALLS.append((self.model, prompt))
-        if self.model in FAIL_MODELS or (
-            self.kwargs.get("extra_body") and "search-fails" in FAIL_MODELS
-        ):
+        is_search = "tools" in self.kwargs.get("extra_body", {})
+        if self.model in FAIL_MODELS or (is_search and "search-fails" in FAIL_MODELS):
             raise RuntimeError("stand-in model failure")
         return f"answer from {self.model}"
 
@@ -343,6 +342,18 @@ class WiringTests(unittest.TestCase):
             self.assertNotIn("stage", llm.kwargs)
             self.assertNotIn("ledger", llm.kwargs)
 
+    def test_forecasters_and_only_they_are_asked_for_high_effort(self):
+        for name in config.PROFILES:
+            b = make_bot(name)
+            for member in b.profile.ensemble:
+                self.assertEqual(
+                    b._llm_for(member.model).kwargs["extra_body"],
+                    {"reasoning": {"effort": config.FORECAST_EFFORT}},
+                )
+            llms = b.init_kwargs["llms"]
+            self.assertNotIn("reasoning", llms["researcher"].kwargs["extra_body"])
+            self.assertNotIn("extra_body", llms["parser"].kwargs)
+
     def test_search_cap_follows_the_profile_in_request_and_prompt(self):
         for name, profile in config.PROFILES.items():
             b = make_bot(name)
@@ -392,7 +403,7 @@ class WiringTests(unittest.TestCase):
             bot.requests = original
             os.environ.pop("OPENROUTER_API_KEY", None)
 
-    def test_balance_check_reads_limit_remaining(self):
+    def test_balance_check_reads_credit_left_and_spent_today(self):
         class Response:
             def __init__(self, payload):
                 self.payload = payload
@@ -416,10 +427,12 @@ class WiringTests(unittest.TestCase):
         os.environ["OPENROUTER_API_KEY"] = "test-key"
         try:
             bot.requests = Fake
-            Fake.payload = {"data": {"limit_remaining": 37.5}}
+            Fake.payload = {"data": {"limit_remaining": 37.5, "usage_daily": 1.25}}
             self.assertEqual(bot.openrouter_credits_remaining(), 37.5)
+            self.assertEqual(bot.openrouter_spent_today(), 1.25)
             Fake.payload = {"data": {"limit_remaining": None}}
             self.assertIsNone(bot.openrouter_credits_remaining())
+            self.assertIsNone(bot.openrouter_spent_today())
         finally:
             bot.requests = original
             os.environ.pop("OPENROUTER_API_KEY", None)

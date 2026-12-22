@@ -15,7 +15,8 @@ merge cleanly). What this file changes:
 4. Numeric and date questions ask for explicit 5th and 95th percentiles so the
    tails are stated rather than extrapolated.
 5. Budget guard: the bot reads the remaining OpenRouter credit at start-up and
-   steps down to cheaper models before the money runs out.
+   steps down to cheaper models before the money runs out. It also stops for
+   the day once the day's spending reaches a limit.
 6. Cost report: every model call is recorded with what OpenRouter charged for
    it, and the run ends with a table of cost per stage (see costs.py).
 
@@ -67,6 +68,8 @@ import prompts
 from aggregation import aggregate_binary, disagreement
 from costs import FORECAST, HELPER, SEARCH, CostLedger, call_from_usage
 from config import (
+    FORECAST_EFFORT,
+    MAX_USD_PER_DAY,
     OUTSIDE_VIEW,
     Member,
     Profile,
@@ -84,8 +87,8 @@ _CURRENT_MEMBER: contextvars.ContextVar[Member | None] = contextvars.ContextVar(
 )
 
 
-def openrouter_credits_remaining() -> float | None:
-    """Dollars left on the OpenRouter key, or None if unknown or unlimited."""
+def _openrouter_key_number(field: str) -> float | None:
+    """A dollar figure OpenRouter keeps for the key, or None if it is unknown."""
     key = os.getenv("OPENROUTER_API_KEY")
     if not key:
         return None
@@ -96,11 +99,21 @@ def openrouter_credits_remaining() -> float | None:
             timeout=15,
         )
         response.raise_for_status()
-        remaining = response.json().get("data", {}).get("limit_remaining")
-        return float(remaining) if remaining is not None else None
+        value = response.json().get("data", {}).get(field)
+        return float(value) if value is not None else None
     except Exception as error:  # never let a balance check stop a forecast run
-        logger.warning(f"Could not read OpenRouter balance: {error.__class__.__name__}")
+        logger.warning(f"Could not read {field} from OpenRouter: {error.__class__.__name__}")
         return None
+
+
+def openrouter_credits_remaining() -> float | None:
+    """Dollars left on the OpenRouter key, or None if unknown or unlimited."""
+    return _openrouter_key_number("limit_remaining")
+
+
+def openrouter_spent_today() -> float | None:
+    """Dollars the key has spent since midnight UTC, or None if unknown."""
+    return _openrouter_key_number("usage_daily")
 
 
 def _has_asknews_keys() -> bool:
@@ -173,14 +186,16 @@ class EnsembleBot(FallTemplateBot2026):
     def _llm_for(self, model: str) -> GeneralLlm:
         if model not in self._member_llms:
             # temperature=None keeps each provider's default, which several of
-            # the newest models require.
+            # the newest models require. High effort takes longer to answer
+            # than the other calls, hence the longer timeout.
             self._member_llms[model] = TrackedLlm(
                 model,
                 stage=FORECAST,
                 ledger=self.ledger,
                 temperature=None,
-                timeout=240,
+                timeout=600,
                 allowed_tries=2,
+                extra_body={"reasoning": {"effort": FORECAST_EFFORT}},
             )
         return self._member_llms[model]
 
@@ -463,6 +478,16 @@ def main() -> None:
 
     check_environment(strict=True)
     print_startup_banner(run_mode, will_publish=publish)
+
+    if run_mode == "tournament":
+        spent_today = openrouter_spent_today()
+        if spent_today is not None and spent_today >= MAX_USD_PER_DAY:
+            print(
+                f"Daily stop: the OpenRouter key has spent ${spent_today:.2f} since midnight "
+                f"UTC and the limit is ${MAX_USD_PER_DAY:.2f} (MAX_USD_PER_DAY in config.py). "
+                "Nothing is forecast until tomorrow."
+            )
+            return
 
     credits = openrouter_credits_remaining()
     profile = choose_profile(requested_profile_from_env(), credits)

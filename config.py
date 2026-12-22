@@ -21,14 +21,26 @@ OUTSIDE_VIEW = "outside_view_first"
 INSIDE_VIEW = "inside_view_first"
 SKEPTIC = "skeptic"
 
-# Model ids as OpenRouter names them (checked 2026-11-12). Metaculus-donated
+# Model ids as OpenRouter names them (checked 2026-12-22). Metaculus-donated
 # credits only cover OpenAI, Anthropic and Google models.
-OPUS = "openrouter/anthropic/claude-opus-5.5"
-SONNET = "openrouter/anthropic/claude-sonnet-5.5"
-HAIKU = "openrouter/anthropic/claude-haiku-5.5"
+#
+# Forecasters are picked by Metaculus' own scores for models given the same
+# prompt (https://www.metaculus.com/futureeval/leaderboard/, December 2026):
+# Opus 5 15.9, Gemini 3.7 Flash 11.8, GPT-5.6 Sol 11.8, Gemini 3.1 Pro 11.8,
+# Sonnet 5 10.3, GPT-5.6 Luna 4.9, Haiku 4.5 1.8. Opus 5.6, GPT-6 Sol, GPT-6
+# Luna and Haiku 5.5 have no score yet, so the model before them stands in.
+OPUS = "openrouter/anthropic/claude-opus-5.6"
+HAIKU = "openrouter/anthropic/claude-haiku-5.5"  # helper only
 GPT = "openrouter/openai/gpt-6-sol"
 GPT_SMALL = "openrouter/openai/gpt-6-luna"
 GEMINI = "openrouter/google/gemini-3.1-pro-preview"
+GEMINI_FLASH = "openrouter/google/gemini-3.7-flash"
+
+# How hard the forecasters think. On the same scoreboard, asking a model for
+# high effort beat its default setting in 12 of 13 pairs, by 2.7 points on
+# average, mostly because many models think little unless they are asked to:
+# our own forecasts were about 1,800 tokens long, answer included.
+FORECAST_EFFORT = "high"
 
 
 @dataclass(frozen=True)
@@ -68,11 +80,11 @@ PROFILES: dict[str, Profile] = {
     "standard": Profile(
         name="standard",
         ensemble=(
-            Member(SONNET, OUTSIDE_VIEW),
+            Member(OPUS, OUTSIDE_VIEW),
             Member(GPT, OUTSIDE_VIEW),
-            Member(GEMINI, INSIDE_VIEW),
+            Member(GEMINI_FLASH, INSIDE_VIEW),
             Member(GPT, INSIDE_VIEW),
-            Member(SONNET, SKEPTIC),
+            Member(OPUS, SKEPTIC),
         ),
         search_model=GPT,
         research_passes=("status", "base_rates"),
@@ -82,8 +94,8 @@ PROFILES: dict[str, Profile] = {
         name="lean",
         ensemble=(
             Member(GPT, OUTSIDE_VIEW),
-            Member(GEMINI, INSIDE_VIEW),
-            Member(SONNET, SKEPTIC),
+            Member(GEMINI_FLASH, INSIDE_VIEW),
+            Member(OPUS, SKEPTIC),
         ),
         search_model=GPT,
         research_passes=("combined",),
@@ -92,9 +104,9 @@ PROFILES: dict[str, Profile] = {
     "minimal": Profile(
         name="minimal",
         ensemble=(
-            Member(HAIKU, OUTSIDE_VIEW),
+            Member(GEMINI_FLASH, OUTSIDE_VIEW),
             Member(GPT_SMALL, INSIDE_VIEW),
-            Member(HAIKU, SKEPTIC),
+            Member(GEMINI_FLASH, SKEPTIC),
         ),
         search_model=GPT_SMALL,
         research_passes=("combined",),
@@ -108,6 +120,12 @@ DEFAULT_PROFILE = "standard"
 # Dollars of OpenRouter credit left below which the bot steps down.
 LEAN_BELOW_USD = 40.0
 MINIMAL_BELOW_USD = 10.0
+
+# A tournament round does nothing once the OpenRouter key has spent this much
+# since midnight UTC. A question that keeps failing is tried again every 20
+# minutes for as long as it is open; this keeps such a fault from eating the
+# credit of a whole season.
+MAX_USD_PER_DAY = 10.0
 
 
 def choose_profile(
