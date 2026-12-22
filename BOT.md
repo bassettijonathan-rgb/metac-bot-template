@@ -89,8 +89,10 @@ the pace the official template asks for with its own schedule.
 
 To check the chain without forecasting, start the tournament workflow by hand
 with `rehearsal_rounds` 3: it works with the switch off, costs nothing, and
-shows three rounds after the first one, 2 minutes apart (20 once the wait timer
-is set, which is also how to see that the timer works).
+shows three more rounds, the last one empty, 2 minutes apart (20 once the wait
+timer is set, which is also how to see that the timer works). Tried on
+2026-12-22 without the timer: rounds at 15:25:03, 15:27:04, 15:29:05 and
+15:31:06 UTC.
 
 ## Going live, in order
 
@@ -166,8 +168,8 @@ is set, which is also how to see that the timer works).
   days. Push something (a review note is enough) at least every 8 weeks.
 - A question that fails is tried again every 20 minutes for as long as it is
   open. `MAX_USD_PER_DAY` limits what such a fault can cost.
-- Runs started by the chain belong to the GitHub bot user, so GitHub does not
-  mail the owner when one fails. Look at the runs once a week in a season.
+- Runs started by the chain belong to GitHub's own bot user, so do not count on
+  a mail from GitHub when one fails: look at the runs once a week in a season.
 - Other contests with prizes for bots, not entered yet: Market Pulse (numeric
   questions in groups that need updates, `CURRENT_MARKET_PULSE_ID` in the
   library) and the ACX/Metaculus 2027 contest (announced, no page yet). Each is
