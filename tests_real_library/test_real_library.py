@@ -308,7 +308,7 @@ class RealLibraryTests(unittest.TestCase):
 
     # ------------------------------------------------------------ entry point
 
-    def _run_main(self, *arguments, questions_by_tournament):
+    def _run_main(self, *arguments, questions_by_tournament, spent_today=0.0):
         """Runs bot.main() with Metaculus and the models replaced. Returns what
         would have been sent: (tournament ids asked for, list of (url, json))."""
         import forecasting_tools.helpers.metaculus_client as client_module
@@ -341,6 +341,8 @@ class RealLibraryTests(unittest.TestCase):
         ), contextlib.redirect_stdout(io.StringIO()), mock.patch.object(
             bot, "openrouter_credits_remaining", return_value=25.0
         ), mock.patch.object(
+            bot, "openrouter_spent_today", return_value=spent_today
+        ), mock.patch.object(
             ft.MetaculusClient, "get_all_open_questions_from_tournament", fake_open_questions
         ), mock.patch.object(
             ft.MetaculusClient, "_sleep_between_requests", lambda self: None
@@ -367,6 +369,21 @@ class RealLibraryTests(unittest.TestCase):
         # $25 of credit left: the budget guard picked the three-member line-up.
         forecasts = [c for c in CALLS if "strong track record" in c[1]]
         self.assertEqual(len(forecasts), 4 * len(config.PROFILES["lean"].ensemble))
+
+    def test_main_stops_for_the_day_once_the_daily_limit_is_spent(self):
+        client = ft.MetaculusClient()
+        questions = {client.CURRENT_AI_COMPETITION_ID: _questions()}
+        limit = config.MAX_USD_PER_DAY
+        asked, posted = self._run_main(
+            "--mode", "tournament", questions_by_tournament=questions, spent_today=limit
+        )
+        self.assertEqual((asked, posted, CALLS), ([], [], []))
+        # Just under the limit, or with the figure unknown, the bot carries on.
+        for spent in (limit - 0.01, None):
+            asked, _ = self._run_main(
+                "--mode", "tournament", questions_by_tournament={}, spent_today=spent
+            )
+            self.assertEqual(len(asked), 2)
 
     def test_main_test_mode_submits_valid_forecasts_and_private_comments(self):
         asked, posted = self._run_main(
@@ -450,6 +467,28 @@ class RealLibraryTests(unittest.TestCase):
             (call.prompt_tokens, call.completion_tokens, call.web_searches), (9000, 700, 3)
         )
         self.assertAlmostEqual(call.cost_usd, 0.0421)
+
+    def test_forecast_request_asks_the_provider_for_high_effort(self):
+        import litellm
+        from forecasting_tools.ai_models import general_llm as general_llm_module
+
+        requests_sent: list[dict] = []
+
+        async def fake_acompletion(**kwargs):
+            requests_sent.append(kwargs)
+            return litellm.ModelResponse(
+                choices=[{"message": {"role": "assistant", "content": "Probability: 30%"}}],
+                usage={"prompt_tokens": 10, "completion_tokens": 10, "total_tokens": 20},
+            )
+
+        for profile in config.PROFILES.values():
+            ensemble_bot = bot.EnsembleBot(profile=profile, publish_reports_to_metaculus=False)
+            for member in profile.ensemble:
+                with mock.patch.object(general_llm_module, "acompletion", fake_acompletion):
+                    asyncio.run(ensemble_bot._llm_for(member.model).invoke("How likely?"))
+                sent = requests_sent.pop()
+                self.assertEqual(sent["model"], member.model)
+                self.assertEqual(sent["extra_body"], {"reasoning": {"effort": "high"}})
 
     def test_tournament_ids_exist_in_the_library(self):
         client = ft.MetaculusClient()

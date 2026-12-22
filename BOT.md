@@ -9,6 +9,8 @@ Files in this folder are meant to be copied on top of a fork of
 
 1. Every 20 minutes a GitHub Actions job asks Metaculus for open questions in
    the current FutureEval season and in MiniBench that the bot has not answered.
+   Each round starts the next one; GitHub's schedule only restarts the chain if
+   it breaks (see "Why rounds start each other").
 2. Research: for each question, independent web-search passes run in parallel
    ("current status and recent news", "base rates and outside forecasts"), plus
    AskNews when keys are set. Search uses the model provider's native search
@@ -18,7 +20,8 @@ Files in this folder are meant to be copied on top of a fork of
 3. Forecast: 3 to 5 ensemble members answer independently. Members differ by
    model family (Anthropic, OpenAI, Google) and by reasoning order: outside view
    first, inside view first, or skeptic (reads the resolution criteria like a
-   contract and argues against the news narrative).
+   contract and argues against the news narrative). All of them are asked for
+   high reasoning effort.
 4. Aggregation: binary questions use a trimmed mean in log-odds (highest and
    lowest dropped when there are 5 forecasts), clipped to 2%-98%, with no
    extremization. Multiple choice, numeric and date questions use the
@@ -27,7 +30,9 @@ Files in this folder are meant to be copied on top of a fork of
 5. The forecast and a private reasoning comment are submitted through the API.
    No human reviews or edits individual forecasts.
 6. Budget guard: at start-up the bot reads the remaining OpenRouter credit and
-   steps down to cheaper models (profiles in `config.py`) as it runs low.
+   steps down to cheaper models (profiles in `config.py`) as it runs low. Once
+   the key has spent `MAX_USD_PER_DAY` since midnight UTC, rounds do nothing
+   until the next day.
 7. Cost report: each run ends with a table of what OpenRouter charged per
    stage (web search, forecast, helper) and the credit before and after.
 
@@ -35,7 +40,8 @@ Files in this folder are meant to be copied on top of a fork of
 
 - `bot.py`: the bot (subclass of the template bot) and the entry point.
 - `prompts.py`: research and forecasting prompts.
-- `config.py`: model line-ups ("profiles"), search cap and budget thresholds.
+- `config.py`: model line-ups ("profiles"), reasoning effort, search cap,
+  budget thresholds and daily limit.
 - `costs.py`: records what each model call cost and prints the table per stage.
 - `aggregation.py`: maths for combining binary forecasts.
 - `check_setup.py`: read-only check of the Metaculus token, of the model names
@@ -59,7 +65,34 @@ Secrets: `METACULUS_TOKEN` (required), `OPENROUTER_API_KEY` (required),
 Variables: `BOT_PROFILE` = `auto` (default), `full`, `standard`, `lean`, `minimal`.
 `TOURNAMENT_ENABLED` = `true` switches the tournament workflow on. Until it is
 set, that workflow does nothing, on its schedule or by hand, so an untested bot
-cannot forecast on scored questions.
+cannot forecast on scored questions. Removing it stops the chain of rounds.
+Environment (Settings, Environments): `next-round` with a wait timer of 20
+minutes. GitHub creates the environment by itself at the first round, without
+the timer; the round then waits on a running machine instead, which works the
+same but keeps that machine busy for nothing.
+
+## Why rounds start each other
+
+Questions stay open for 3 hours. GitHub warns that scheduled runs [can be
+delayed or dropped](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows),
+and on this repository most of them are: between 14 November and 22 December
+2026 it delivered 108 of about 2,700, with a median gap of 7.6 hours and a
+longest one of 26. Replaying those 108 times against questions that open at a
+random moment for 3 hours, the bot would have seen 36% of them. A question it
+never sees scores nothing.
+
+So the job `next_round` waits until 20 minutes after its own round was created
+and then starts the next round, which GitHub [allows with the built-in
+token](https://docs.github.com/en/actions/concepts/security/github_token).
+Rounds never overlap: one that arrives early waits for the running one. That is
+the pace the official template asks for with its own schedule.
+
+To check the chain without forecasting, start the tournament workflow by hand
+with `rehearsal_rounds` 3: it works with the switch off, costs nothing, and
+shows three more rounds, the last one empty, 2 minutes apart (20 once the wait
+timer is set, which is also how to see that the timer works). Tried on
+2026-12-22 without the timer: rounds at 15:25:03, 15:27:04, 15:29:05 and
+15:31:06 UTC.
 
 ## Going live, in order
 
@@ -69,20 +102,37 @@ cannot forecast on scored questions.
    bot-testing-area, read the cost per question, tune `config.py`. For a cheap
    trial after a change, run "Test Bot" with `limit` 2 and `dry_run` ticked:
    two questions of different types, nothing submitted, a few cents.
-3. Set the variable `TOURNAMENT_ENABLED` to `true`. On a fork GitHub also keeps
-   scheduled workflows off until "Enable workflow" is pressed on the workflow's
-   page in the Actions tab.
+3. Give the environment `next-round` its wait timer of 20 minutes, then start
+   the tournament workflow with `rehearsal_rounds` 1 and check that the second
+   round starts 20 minutes after the first.
+4. Set the variable `TOURNAMENT_ENABLED` to `true` and start the tournament
+   workflow once by hand, so that the first round does not wait for the
+   schedule.
 
-## Status and known limits (2026-11-22)
+## Status and known limits (2026-12-22)
 
-- Unit tests pass (62), and so do the 12 end-to-end tests against the real
+- Unit tests pass (63), and so do the 14 end-to-end tests against the real
   template and forecasting-tools 0.3.5 (binary, multiple choice, numeric,
   discrete, date and conditional questions, the entry point and what it would
   submit, and the cost recording on the real model-call path).
 - First full "Test Bot" run (2026-11-22, `minimal` profile, bot-testing-area):
   10 of 10 forecasts submitted, no errors, about 21 minutes. Web search through
   OpenRouter works.
-- Measured cost, `minimal` profile, read from the OpenRouter credit:
+- Line-ups changed on 2026-12-22 and not run since. `minimal` used to forecast
+  with Haiku 5.5 twice and GPT-6 Luna once. Neither has a forecasting score
+  yet; the models before them score 1.8 and 4.9 on [Metaculus' own
+  scoreboard](https://www.metaculus.com/futureeval/leaderboard/), against 11.8
+  for Gemini 3.7 Flash, which now takes Haiku's place, and 15.9 for Opus 5,
+  whose successor now takes Sonnet's place on `lean` and `standard`.
+- High reasoning effort is asked for because on that scoreboard it beat the
+  default setting in 12 of 13 pairs of the same model, by 2.7 points on
+  average. The exception, GPT-5, already thinks at medium effort by default.
+- Expected cost of the new line-ups: $0.09 to $0.12 per question on `minimal`
+  (Gemini 3.7 Flash is at half its list price today; at full price up to
+  $0.18), $0.35 to $0.50 on `lean`, $0.70 to $1 on `standard`. These are
+  estimates from the token counts of the trial below, with forecasts of 4,000
+  to 8,000 tokens: run a two-question trial before a season.
+- Measured cost of the old `minimal` line-up, read from the OpenRouter credit:
 
   | Run | Questions | Searches per question | Cost per question |
   | --- | --- | --- | --- |
@@ -116,5 +166,13 @@ cannot forecast on scored questions.
   a limit of its own reports nothing, and the bot then stays on `standard`.
 - GitHub pauses scheduled workflows in a repository with no commits for 60
   days. Push something (a review note is enough) at least every 8 weeks.
+- A question that fails is tried again every 20 minutes for as long as it is
+  open. `MAX_USD_PER_DAY` limits what such a fault can cost.
+- Runs started by the chain belong to GitHub's own bot user, so do not count on
+  a mail from GitHub when one fails: look at the runs once a week in a season.
+- Other contests with prizes for bots, not entered yet: Market Pulse (numeric
+  questions in groups that need updates, `CURRENT_MARKET_PULSE_ID` in the
+  library) and the ACX/Metaculus 2027 contest (announced, no page yet). Each is
+  one more entry in `tournament_ids` in `bot.py`.
 - Rules to respect: do not preview open tournament questions and then change
   the bot; do not rerun a question because the forecast looks wrong.
