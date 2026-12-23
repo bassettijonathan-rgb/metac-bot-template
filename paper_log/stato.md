@@ -1,6 +1,6 @@
 # Registro di prova: previsioni di Claude contro il mercato
 
-Aggiornato: 2026-12-20T19:44:52Z (UTC). Solo su carta, nessuna operazione reale o demo.
+Aggiornato: 2026-12-23T19:44:45Z (UTC). Solo su carta, nessuna operazione reale o demo.
 Catena di controllo del registro: integra.
 
 ## Pista A: eventi con probabilità di mercato (mercati di previsione)
