@@ -127,6 +127,16 @@ MINIMAL_BELOW_USD = 10.0
 # credit of a whole season.
 MAX_USD_PER_DAY = 10.0
 
+# What a tournament round forecasts on, in this order: "season" (the seasonal
+# tournament, 300 to 350 questions) and "minibench" (about 60 questions in two
+# weeks). Only MiniBench for now: the credit left covers a part of one round,
+# and season questions would use it up first.
+TOURNAMENTS: tuple[str, ...] = ("minibench",)
+
+# A tournament round does nothing once less than this is left on the key, so
+# that no question is started without the credit to finish it.
+STOP_BELOW_USD = 0.25
+
 
 def choose_profile(
     requested: str | None,

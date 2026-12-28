@@ -7,8 +7,10 @@ Files in this folder are meant to be copied on top of a fork of
 
 ## How the bot works (description for prize verification)
 
-1. Every 20 minutes a GitHub Actions job asks Metaculus for open questions in
-   the current FutureEval season and in MiniBench that the bot has not answered.
+1. Every 20 minutes a GitHub Actions job asks Metaculus for open questions that
+   the bot has not answered, in the tournaments listed in `TOURNAMENTS` in
+   `config.py`. Since 2026-12-28 that is MiniBench only; add `"season"` for the
+   seasonal tournament.
    Each round starts the next one; GitHub's schedule only restarts the chain if
    it breaks (see "Why rounds start each other").
 2. Research: for each question, independent web-search passes run in parallel
@@ -32,7 +34,7 @@ Files in this folder are meant to be copied on top of a fork of
 6. Budget guard: at start-up the bot reads the remaining OpenRouter credit and
    steps down to cheaper models (profiles in `config.py`) as it runs low. Once
    the key has spent `MAX_USD_PER_DAY` since midnight UTC, rounds do nothing
-   until the next day.
+   until the next day. With less than `STOP_BELOW_USD` left, they do nothing.
 7. Cost report: each run ends with a table of what OpenRouter charged per
    stage (web search, forecast, helper) and the credit before and after.
 
@@ -46,7 +48,8 @@ Files in this folder are meant to be copied on top of a fork of
 - `aggregation.py`: maths for combining binary forecasts.
 - `check_setup.py`: read-only check of the Metaculus token, of the model names
   in `config.py` against OpenRouter's public list, and of the remaining credit.
-  No model call, nothing submitted, costs nothing.
+  It also shows the dates of the active MiniBench round. No model call, nothing
+  submitted, costs nothing.
 - `tests/`: unit tests with stand-ins for the template and the library, standard
   library plus `requests` (`python -m unittest discover -s tests`).
 - `tests_real_library/`: runs the bot end to end on every question type
@@ -173,6 +176,6 @@ timer is set, which is also how to see that the timer works). Tried on
 - Other contests with prizes for bots, not entered yet: Market Pulse (numeric
   questions in groups that need updates, `CURRENT_MARKET_PULSE_ID` in the
   library) and the ACX/Metaculus 2027 contest (announced, no page yet). Each is
-  one more entry in `tournament_ids` in `bot.py`.
+  one more entry in the list of tournament ids in `bot.py`.
 - Rules to respect: do not preview open tournament questions and then change
   the bot; do not rerun a question because the forecast looks wrong.

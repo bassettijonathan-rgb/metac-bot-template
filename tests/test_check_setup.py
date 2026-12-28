@@ -121,6 +121,18 @@ class CheckSetupTests(unittest.TestCase):
             problems, _ = run_quietly(check_setup.check_metaculus)
         self.assertEqual(problems, ["METACULUS_TOKEN is not a bot account token"])
 
+    def test_minibench_dates_are_shown_and_a_failure_is_not_fatal(self):
+        os.environ["METACULUS_TOKEN"] = "secret-token-value"
+        answer = FakeResponse(payload={"name": "MiniBench X", "start_date": "2027-01-11"})
+        with mock.patch.object(check_setup.requests, "get", return_value=answer):
+            _, output = run_quietly(check_setup.show_minibench)
+        self.assertIn("name: MiniBench X", output)
+        self.assertIn("start_date: 2027-01-11", output)
+        with mock.patch.object(check_setup.requests, "get", return_value=FakeResponse(404)):
+            _, output = run_quietly(check_setup.show_minibench)
+        self.assertIn("could not be read", output)
+        self.assertNotIn("secret-token-value", output)
+
     def test_missing_model_key_is_only_an_error_when_required(self):
         problems, output = run_quietly(check_setup.check_openrouter_key, False)
         self.assertEqual(problems, [])

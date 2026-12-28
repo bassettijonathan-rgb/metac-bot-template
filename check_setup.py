@@ -2,10 +2,12 @@
 Read-only setup check. It makes no model call, submits nothing to Metaculus
 and costs nothing, so it can run before any model credit exists.
 
-It answers three questions:
+It answers these questions:
 1. Does METACULUS_TOKEN work, and can the bot read the bot-testing-area?
 2. Does OpenRouter still offer every model named in config.py?
 3. Is OPENROUTER_API_KEY set, and how much credit is left?
+4. Which MiniBench round is active, and when does it start and end? (dates and
+   counts only: no question is read)
 
 Run:
     uv run python check_setup.py                     # a missing model key is reported, not an error
@@ -28,6 +30,7 @@ from config import PROFILES
 METACULUS_API = "https://www.metaculus.com/api"
 OPENROUTER_API = "https://openrouter.ai/api/v1"
 TEST_TOURNAMENT = "bot-testing-area"
+MINIBENCH = "minibench"
 # Values shipped in the template's .env.template: a secret that still holds
 # one of these was never filled in.
 PLACEHOLDERS = {"1234567890", "REPLACE_ME", "your-token-here", "your-api-key-here"}
@@ -101,6 +104,31 @@ def check_metaculus() -> list[str]:
     summary = ", ".join(f"{count} {kind}" for kind, count in sorted(kinds.items()))
     print(f"{OK} {TEST_TOURNAMENT}: {len(questions)} open question(s) ({summary or 'none'}).")
     return []
+
+
+def show_minibench() -> None:
+    """Print the dates of the active MiniBench round. For information: never a problem."""
+    print("\n== MiniBench ==")
+    token = secret("METACULUS_TOKEN")
+    if token is None:
+        print(f"{NOTE}Not read: METACULUS_TOKEN is not set.")
+        return
+    try:
+        response = requests.get(
+            f"{METACULUS_API}/projects/tournaments/{MINIBENCH}/",
+            headers={"Authorization": f"Token {token}", "Accept-Language": "en"},
+            timeout=30,
+        )
+        response.raise_for_status()
+        project = response.json()
+    except Exception as error:
+        print(f"{NOTE}The active round could not be read: {error.__class__.__name__}: {error}")
+        return
+    fields = ("id", "name", "start_date", "close_date", "forecasting_end_date",
+              "questions_count", "forecasters_count", "prize_pool", "is_ongoing")
+    for field in fields:
+        if project.get(field) is not None:
+            print(f"    {field}: {project[field]}")
 
 
 def check_models() -> list[str]:
@@ -185,6 +213,8 @@ def main() -> None:
     args = parser.parse_args()
 
     problems = check_metaculus() + check_models() + check_openrouter_key(args.require_llm_key)
+
+    show_minibench()
 
     print()
     if problems:

@@ -71,6 +71,8 @@ from config import (
     FORECAST_EFFORT,
     MAX_USD_PER_DAY,
     OUTSIDE_VIEW,
+    STOP_BELOW_USD,
+    TOURNAMENTS,
     Member,
     Profile,
     choose_profile,
@@ -490,6 +492,13 @@ def main() -> None:
             return
 
     credits = openrouter_credits_remaining()
+    if run_mode == "tournament" and credits is not None and credits < STOP_BELOW_USD:
+        print(
+            f"Credit used up: ${credits:.2f} left on the OpenRouter key, below the "
+            f"${STOP_BELOW_USD:.2f} a round needs (STOP_BELOW_USD in config.py). "
+            "Nothing is forecast."
+        )
+        return
     profile = choose_profile(requested_profile_from_env(), credits)
     credits_text = "unknown" if credits is None else f"${credits:.2f}"
     print(
@@ -509,7 +518,11 @@ def main() -> None:
 
     client = MetaculusClient()
     if run_mode == "tournament":
-        tournament_ids = [client.CURRENT_AI_COMPETITION_ID, client.CURRENT_MINIBENCH_ID]
+        ids = {
+            "season": client.CURRENT_AI_COMPETITION_ID,
+            "minibench": client.CURRENT_MINIBENCH_ID,
+        }
+        tournament_ids = [ids[name] for name in TOURNAMENTS]
     else:
         # bot-testing-area holds one question of each type and is not scored.
         bot.skip_previously_forecasted_questions = False
