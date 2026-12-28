@@ -308,7 +308,7 @@ class RealLibraryTests(unittest.TestCase):
 
     # ------------------------------------------------------------ entry point
 
-    def _run_main(self, *arguments, questions_by_tournament, spent_today=0.0):
+    def _run_main(self, *arguments, questions_by_tournament, spent_today=0.0, credit=25.0):
         """Runs bot.main() with Metaculus and the models replaced. Returns what
         would have been sent: (tournament ids asked for, list of (url, json))."""
         import forecasting_tools.helpers.metaculus_client as client_module
@@ -339,7 +339,7 @@ class RealLibraryTests(unittest.TestCase):
         with mock.patch.object(sys, "argv", ["bot.py", *arguments]), mock.patch.object(
             bot.logging, "basicConfig"  # keep the test output short
         ), contextlib.redirect_stdout(io.StringIO()), mock.patch.object(
-            bot, "openrouter_credits_remaining", return_value=25.0
+            bot, "openrouter_credits_remaining", return_value=credit
         ), mock.patch.object(
             bot, "openrouter_spent_today", return_value=spent_today
         ), mock.patch.object(
@@ -356,15 +356,15 @@ class RealLibraryTests(unittest.TestCase):
             bot.main()
         return asked, posted
 
-    def test_main_dry_run_covers_season_and_minibench_and_submits_nothing(self):
+    def test_main_dry_run_covers_only_minibench_and_submits_nothing(self):
         client = ft.MetaculusClient()
         asked, posted = self._run_main(
             "--mode",
             "tournament",
             "--dry-run",
-            questions_by_tournament={client.CURRENT_AI_COMPETITION_ID: _questions()},
+            questions_by_tournament={client.CURRENT_MINIBENCH_ID: _questions()},
         )
-        self.assertEqual(asked, [client.CURRENT_AI_COMPETITION_ID, client.CURRENT_MINIBENCH_ID])
+        self.assertEqual(asked, [client.CURRENT_MINIBENCH_ID])
         self.assertEqual(posted, [])
         # $25 of credit left: the budget guard picked the three-member line-up.
         forecasts = [c for c in CALLS if "strong track record" in c[1]]
@@ -372,7 +372,7 @@ class RealLibraryTests(unittest.TestCase):
 
     def test_main_stops_for_the_day_once_the_daily_limit_is_spent(self):
         client = ft.MetaculusClient()
-        questions = {client.CURRENT_AI_COMPETITION_ID: _questions()}
+        questions = {client.CURRENT_MINIBENCH_ID: _questions()}
         limit = config.MAX_USD_PER_DAY
         asked, posted = self._run_main(
             "--mode", "tournament", questions_by_tournament=questions, spent_today=limit
@@ -383,7 +383,29 @@ class RealLibraryTests(unittest.TestCase):
             asked, _ = self._run_main(
                 "--mode", "tournament", questions_by_tournament={}, spent_today=spent
             )
-            self.assertEqual(len(asked), 2)
+            self.assertEqual(len(asked), 1)
+
+    def test_main_does_nothing_once_the_credit_is_used_up(self):
+        questions = {ft.MetaculusClient.CURRENT_MINIBENCH_ID: _questions()}
+        asked, posted = self._run_main(
+            "--mode",
+            "tournament",
+            questions_by_tournament=questions,
+            credit=config.STOP_BELOW_USD - 0.01,
+        )
+        self.assertEqual((asked, posted, CALLS), ([], [], []))
+        # Enough credit, or an unknown balance: the bot carries on.
+        for credit in (config.STOP_BELOW_USD, None):
+            asked, _ = self._run_main(
+                "--mode", "tournament", questions_by_tournament={}, credit=credit
+            )
+            self.assertEqual(len(asked), 1)
+
+    def test_main_can_cover_the_season_as_well(self):
+        client = ft.MetaculusClient()
+        with mock.patch.object(bot, "TOURNAMENTS", ("season", "minibench")):
+            asked, _ = self._run_main("--mode", "tournament", questions_by_tournament={})
+        self.assertEqual(asked, [client.CURRENT_AI_COMPETITION_ID, client.CURRENT_MINIBENCH_ID])
 
     def test_main_test_mode_submits_valid_forecasts_and_private_comments(self):
         asked, posted = self._run_main(
