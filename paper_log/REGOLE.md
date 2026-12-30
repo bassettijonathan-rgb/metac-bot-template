@@ -148,3 +148,5 @@ probabilità, quindi il termine di confronto è la moneta: 50%.
 - 23 dic: nessun caso da chiudere e nessuno aperto. Nessuna nuova previsione: il calendario non riporta trimestrali fino al 2 gennaio e non risultano dati macro con un mercato adatto entro 10 giorni. Da riguardare il 30 dic e il 3 gen: occupazione USA (8 gen; su Kalshi il mercato con più scambi è disoccupazione sopra 4,1%, per ora circa 6 mila contratti) e la reazione dell'S&P 500 quel giorno per la pista B.
 
 - 27 dic: nessun caso da chiudere e nessuno aperto. Nessuna nuova previsione: nessun evento adatto entro 10 giorni. Per il 30 dic e il 3 gen: Constellation Brands (risultati 6 gen dopo la chiusura, seduta del 7), occupazione USA (8 gen), inflazione USA di dicembre (13 gen, mercato Kalshi con scambi abbondanti) e le grandi banche a metà gennaio.
+
+- 30 dic: nessun caso da chiudere. Nuove, tutte con data confermata dalla società: Conagra (6 gen prima dell'apertura), Constellation Brands e Jefferies (6 gen dopo la chiusura), Lamb Weston e TD Synnex (7 gen prima dell'apertura). Occupazione USA (8 gen) rimandata alla tornata del 3 o del 6 gennaio, con dati più freschi.
